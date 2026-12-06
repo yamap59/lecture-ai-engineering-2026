@@ -77,8 +77,78 @@
 - どこまで進んだか：基礎
 - やったこと：
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
+  - 動作
+     ```text
+     - 時刻: 2026-12-06T13:31:58.549000+00:00
+     - 使ったモデル: us.amazon.nova-lite-v1:0
+     - トークン数
+     - 入力トークン数: 2
+     - 出力トークン数: 28
+     - 実行時間: 2611.17ms
+     ```
+  - 公開範囲
+    - allowed_emails に登録されたアドレスだけが使用可能
+  - 構成
+     ```text
+     aws_api_gateway_authorizer.cognito
+     aws_api_gateway_deployment.chatbot
+     aws_api_gateway_gateway_response.cors["DEFAULT_4XX"]
+     aws_api_gateway_gateway_response.cors["DEFAULT_5XX"]
+     aws_api_gateway_integration.chat_post
+     aws_api_gateway_integration.options["chat"]
+     aws_api_gateway_integration.options["root"]
+     aws_api_gateway_integration_response.options["chat"]
+     aws_api_gateway_integration_response.options["root"]
+     aws_api_gateway_method.chat_post
+     aws_api_gateway_method.options["chat"]
+     aws_api_gateway_method.options["root"]
+     aws_api_gateway_method_response.options["chat"]
+     aws_api_gateway_method_response.options["root"]
+     aws_api_gateway_resource.chat
+     aws_api_gateway_rest_api.chatbot
+     aws_api_gateway_stage.prod
+     aws_cloudfront_distribution.website
+     aws_cloudfront_origin_access_control.website
+     aws_cloudwatch_log_group.chat_lambda
+     aws_cognito_user.allowed[0]
+     aws_cognito_user_pool.chatbot
+     aws_cognito_user_pool_client.chatbot
+     aws_iam_role.chat_lambda
+     aws_iam_role_policy.chat_lambda_bedrock
+     aws_iam_role_policy_attachment.chat_lambda_basic
+     aws_lambda_function.chat
+     aws_lambda_permission.api_gateway
+     aws_s3_bucket.website
+     aws_s3_bucket_cors_configuration.website
+     aws_s3_bucket_policy.website
+     aws_s3_bucket_public_access_block.website
+     aws_s3_object.config_js
+     aws_s3_object.frontend["assets/index-CcxwEGk7.css"]
+     aws_s3_object.frontend["assets/index-Y9S7VBKr.js"]
+     aws_s3_object.index_html
+     data.archive_file.chat_lambda
+     data.aws_caller_identity.current
+     data.aws_cloudfront_cache_policy.caching_optimized
+     data.aws_cloudfront_response_headers_policy.security_headers
+     data.aws_iam_policy_document.chat_lambda_bedrock
+     data.aws_iam_policy_document.lambda_assume_role
+     data.aws_iam_policy_document.website_bucket
+     data.aws_region.current
+     ```
+  - 月額試算
+     ```text
+     1か月の質問数：　利用者 100 人 × 1 日 10 回 × 20 日 = 20000 回
+     入力トークン数: 2
+     出力トークン数: 28
+     入力単価USD（us.amazon.nova-lite-v1:0）:  0.06 * 0.000001
+     出力単価UDS（us.amazon.nova-lite-v1:0）:  0.24 * 0.000001
+
+     以上より 20000 * (2 * 0.06 * 0.000001 + 28 * 0.24 * 0.000001) = 0.1368USD
+     ```
 - AI ツールを使った箇所と、自分で確かめた範囲：
+  - どこを参照すればよいかをAIに確認し、それを自分で確かめて回答した
 - 気づき・疑問：
+  - 今回の月額試算により、比較的小規模な利用想定でも馬鹿にならない料金が発生することが分かった
 
 ### 実装 の記録
 
