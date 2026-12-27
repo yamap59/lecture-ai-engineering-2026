@@ -125,7 +125,7 @@ def open_index(path: Path):
 
 
 def search(query: str) -> list[dict]:
-    """質問を埋め込み、近いページを最大RAG_TOP_K件返す。"""
+    """近いページを最大RAG_TOP_K件検索し、それぞれの前後ページも返す。"""
     if not isinstance(query, str) or not query.strip():
         raise ValueError("検索語が空です。")
     with open_index(RAG_DB) as db:
@@ -135,7 +135,31 @@ def search(query: str) -> list[dict]:
                    vec_distance_cosine(embedding, ?) AS distance
             FROM chunks ORDER BY distance, page_id LIMIT ?
         """, (sqlite_vec.serialize_float32(vector), RAG_TOP_K))
-        return [dict(row) for row in rows]
+        # return [dict(row) for row in rows]
+        results = [dict(row) for row in rows]
+        seen = {result["page_id"] for result in results}
+        neighbor_ids = []
+        for result in results:
+            match = re.fullmatch(r"(.*-p)(\d{3})", result["page_id"])
+            if not match:
+                continue
+            prefix, number = match.groups()
+            for neighbor in (int(number) - 1, int(number) + 1):
+                if 0 <= neighbor <= 999:
+                    neighbor_id = f"{prefix}{neighbor:03d}"
+                    if neighbor_id not in seen:
+                        seen.add(neighbor_id)
+                        neighbor_ids.append(neighbor_id)
+        if neighbor_ids:
+            placeholders = ", ".join("?" for _ in neighbor_ids)
+            rows = db.execute(f"""
+                SELECT page_id, document_id, lecture, document_title, section, title, page, content,
+                       vec_distance_cosine(embedding, ?) AS distance
+                FROM chunks WHERE page_id IN ({placeholders})
+            """, (sqlite_vec.serialize_float32(vector), *neighbor_ids))
+            neighbors = {row["page_id"]: dict(row) for row in rows}
+            results.extend(neighbors[page_id] for page_id in neighbor_ids if page_id in neighbors)
+        return results
 
 
 def search_graph(query: str) -> dict:
